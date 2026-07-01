@@ -119,7 +119,7 @@ const ALL_VIEWS = [
   {key:'clientes', label:'Clientes', ico:'◇', adminOnly:true},
   {key:'contratos', label:'Contratos', ico:'◆', adminOnly:true},
   {key:'cobrancas', label:'Cobranças', ico:'⬡', adminOnly:true},
-  {key:'infra', label:'Domínios & Hospedagem', ico:'⬢', adminOnly:true},
+  {key:'infra', label:'contratos/evidencias', ico:'⬢', adminOnly:true},
   {key:'chamados', label:'Chamados', ico:'⬣', adminOnly:false},
   {key:'usuarios', label:'Usuários', ico:'☰', adminOnly:true},
 ];
@@ -814,7 +814,7 @@ function renderInfra(q=''){
   el.innerHTML = `
     <div class="section-block">
       <div class="section-head">
-        <h3>Domínios & Hospedagem <span class="count">${list.length} registro(s)</span></h3>
+        <h3>contratos/evidencias <span class="count">${list.length} registro(s)</span></h3>
         <span style="font-size:11.5px;color:var(--text-dimmer);font-family:var(--mono)">gerenciado via cadastro do cliente</span>
       </div>
       <table>
