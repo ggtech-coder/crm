@@ -1,5 +1,5 @@
 /* =========================================================
-   GG TECH CRM v2 — Firebase (Auth + Firestore + Storage)
+   GG TECH CRM v2 — Firebase (Auth + Firestore)
    ========================================================= */
 
 let CURRENT_USER = null;   // { uid, email }
@@ -8,6 +8,32 @@ let CACHE = { clientes: [], contratos: [], cobrancas: [], chamados: [], usuarios
 let UNSUBS = [];
 let SORT_STATE = {};        // { viewKey: { field, dir } }
 let FILTER_STATE = {};      // { viewKey: { status: '' } }
+
+/* =========================================================
+   ÍCONES (SVG inline, sem dependências externas)
+   ========================================================= */
+const ICO = {
+  dashboard: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>`,
+  clientes: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  contratos: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/><line x1="8" y1="9" x2="10" y2="9"/></svg>`,
+  cobrancas: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/></svg>`,
+  infra: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></svg>`,
+  chamados: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg>`,
+  usuarios: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5Z"/><path d="M9 12l2 2 4-4"/></svg>`,
+  menu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`,
+  search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  bell: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+  logout: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+  close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+  trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`,
+  chevron: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
+  plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  phone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.11 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>`,
+  paperclip: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>`,
+  swap: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>`,
+  power: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>`,
+};
 
 function uid(){ return db.collection('_').doc().id; }
 
@@ -37,6 +63,7 @@ function daysUntil(d){
   return Math.round((target - today) / 86400000);
 }
 function clienteNome(id){ const c = CACHE.clientes.find(c=>c.id===id); return c ? c.nome : '—'; }
+function initials(s){ return (s||'?').trim().charAt(0).toUpperCase(); }
 function addMonths(dateStr, n){
   const d = dateStr ? new Date(dateStr+'T00:00:00') : new Date();
   d.setMonth(d.getMonth()+n);
@@ -51,6 +78,14 @@ function openModal(html){ modalEl.innerHTML = html; overlay.classList.add('open'
 function closeModal(){ overlay.classList.remove('open'); modalEl.innerHTML = ''; }
 overlay.addEventListener('click', (e)=>{ if(e.target === overlay) closeModal(); });
 document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeModal(); });
+
+/* =========================================================
+   ELEMENTOS ESTÁTICOS (ícones injetados 1x)
+   ========================================================= */
+document.getElementById('btnHamburger').innerHTML = ICO.menu;
+document.getElementById('btnNotif').innerHTML = ICO.bell + '<span class="notif-count hidden" id="notifCount">0</span>';
+document.getElementById('btnLogout').innerHTML = ICO.logout + '<span>Sair</span>';
+document.querySelector('.topbar-search').insertAdjacentHTML('afterbegin', ICO.search);
 
 /* =========================================================
    AUTENTICAÇÃO
@@ -103,7 +138,7 @@ auth.onAuthStateChanged(async (user)=>{
   document.getElementById('appRoot').classList.remove('hidden');
   document.getElementById('userNome').textContent = PROFILE.nome || PROFILE.email;
   document.getElementById('userRole').textContent = PROFILE.role === 'admin' ? 'Administrador' : 'Usuário';
-  document.getElementById('userAvatar').textContent = (PROFILE.nome||PROFILE.email||'?').charAt(0).toUpperCase();
+  document.getElementById('userAvatar').textContent = initials(PROFILE.nome||PROFILE.email);
 
   buildNav();
   attachListeners();
@@ -115,20 +150,20 @@ auth.onAuthStateChanged(async (user)=>{
    NAVEGAÇÃO / PAPÉIS
    ========================================================= */
 const ALL_VIEWS = [
-  {key:'dashboard', label:'Dashboard', ico:'◈', adminOnly:true},
-  {key:'clientes', label:'Clientes', ico:'◇', adminOnly:true},
-  {key:'contratos', label:'Contratos', ico:'◆', adminOnly:true},
-  {key:'cobrancas', label:'Cobranças', ico:'⬡', adminOnly:true},
-  {key:'infra', label:'contratos/evidencias', ico:'⬢', adminOnly:true},
-  {key:'chamados', label:'Chamados', ico:'⬣', adminOnly:false},
-  {key:'usuarios', label:'Usuários', ico:'☰', adminOnly:true},
+  {key:'dashboard', label:'Dashboard', adminOnly:true},
+  {key:'clientes', label:'Clientes', adminOnly:true},
+  {key:'contratos', label:'Contratos', adminOnly:true},
+  {key:'cobrancas', label:'Cobranças', adminOnly:true},
+  {key:'infra', label:'Domínios & Hospedagem', adminOnly:true},
+  {key:'chamados', label:'Chamados', adminOnly:false},
+  {key:'usuarios', label:'Usuários', adminOnly:true},
 ];
 
 function buildNav(){
   const isAdmin = PROFILE.role === 'admin';
   const nav = document.getElementById('navMenu');
   nav.innerHTML = ALL_VIEWS.filter(v=> isAdmin || !v.adminOnly).map(v=>
-    `<button class="nav-item" data-view="${v.key}"><span class="ico">${v.ico}</span> ${v.label}</button>`
+    `<button class="nav-item" data-view="${v.key}">${ICO[v.key]||''}<span>${v.label}</span></button>`
   ).join('');
   nav.querySelectorAll('.nav-item').forEach(btn=>{
     btn.addEventListener('click', ()=> switchView(btn.dataset.view));
@@ -155,14 +190,7 @@ function closeSidebarMobile(){
   document.getElementById('sidebarOverlay').classList.remove('open');
 }
 
-/* ---------------- CLOCK ---------------- */
-function tickClock(){
-  const now = new Date();
-  document.getElementById('clock').textContent = now.toLocaleDateString('pt-BR') + '  ·  ' + now.toLocaleTimeString('pt-BR');
-}
-tickClock(); setInterval(tickClock, 1000);
-
-/* ---------------- SEARCH ---------------- */
+/* ---------------- BUSCA GLOBAL ---------------- */
 document.getElementById('globalSearch').addEventListener('input', (e)=>{
   const activeView = document.querySelector('.nav-item.active')?.dataset.view;
   if(activeView) render(activeView, e.target.value.trim().toLowerCase());
@@ -268,20 +296,20 @@ function renderDashboard(){
 
   el.innerHTML = `
     <div class="grid-cards">
-      <div class="card"><div class="card-label">Clientes ativos</div><div class="card-value cyan">${clientesAtivos}</div><div class="card-sub">${totalClientes} cadastrados no total</div></div>
-      <div class="card"><div class="card-label">Cobranças pendentes</div><div class="card-value amber">${fmtMoney(totalPendente)}</div><div class="card-sub">${pendentes.length} cobrança(s) em aberto</div></div>
-      <div class="card"><div class="card-label">Vencendo em 30 dias</div><div class="card-value ${vencendo.length? 'red':'green'}">${vencendo.length}</div><div class="card-sub">domínio / hospedagem</div></div>
-      <div class="card"><div class="card-label">Chamados abertos</div><div class="card-value ${chamadosAbertos.length? 'amber':'green'}">${chamadosAbertos.length}</div><div class="card-sub">aguardando atendimento</div></div>
+      <div class="card"><div class="card-icon cyan">${ICO.clientes}</div><div class="card-label">Clientes ativos</div><div class="card-value cyan">${clientesAtivos}</div><div class="card-sub">${totalClientes} cadastrados no total</div></div>
+      <div class="card"><div class="card-icon amber">${ICO.cobrancas}</div><div class="card-label">Cobranças pendentes</div><div class="card-value amber">${fmtMoney(totalPendente)}</div><div class="card-sub">${pendentes.length} cobrança(s) em aberto</div></div>
+      <div class="card"><div class="card-icon ${vencendo.length? 'red':'green'}">${ICO.infra}</div><div class="card-label">Vencendo em 30 dias</div><div class="card-value ${vencendo.length? 'red':'green'}">${vencendo.length}</div><div class="card-sub">domínio / hospedagem</div></div>
+      <div class="card"><div class="card-icon ${chamadosAbertos.length? 'amber':'green'}">${ICO.chamados}</div><div class="card-label">Chamados abertos</div><div class="card-value ${chamadosAbertos.length? 'amber':'green'}">${chamadosAbertos.length}</div><div class="card-sub">aguardando atendimento</div></div>
     </div>
 
     <div class="section-block">
-      <div class="section-head"><h3>📈 Faturamento recebido — últimos 6 meses</h3></div>
+      <div class="section-head"><h3>Faturamento recebido — últimos 6 meses</h3></div>
       ${renderRevenueChart()}
     </div>
 
     <div class="section-block">
-      <div class="section-head"><h3>⚠ Domínios & hospedagens próximos do vencimento</h3></div>
-      <table>
+      <div class="section-head"><h3>Domínios &amp; hospedagens próximos do vencimento</h3></div>
+      <div class="table-wrap"><table>
         <thead><tr><th>Cliente</th><th>Domínio</th><th>Hospedagem</th><th>Vencimento</th><th>Status</th><th>WhatsApp</th></tr></thead>
         <tbody>
           ${vencendo.length ? vencendo.map(c=>{
@@ -297,12 +325,12 @@ function renderDashboard(){
             </tr>`;
           }).join('') : `<tr class="empty-row"><td colspan="6">Nenhum vencimento próximo. Tudo em dia ✓</td></tr>`}
         </tbody>
-      </table>
+      </table></div>
     </div>
 
     <div class="section-block">
-      <div class="section-head"><h3>🛠 Chamados em aberto</h3></div>
-      <table>
+      <div class="section-head"><h3>Chamados em aberto</h3></div>
+      <div class="table-wrap"><table>
         <thead><tr><th>Cliente/Solicitante</th><th>Título</th><th>Prioridade</th><th>Status</th><th>Abertura</th></tr></thead>
         <tbody>
           ${chamadosAbertos.length ? chamadosAbertos.slice(0,8).map(t=> `
@@ -311,7 +339,7 @@ function renderDashboard(){
               <td>${prioridadeBadge(t.prioridade)}</td><td>${statusBadgeGeneric(t.status)}</td><td>${fmtDate(t.dataAbertura)}</td>
             </tr>`).join('') : `<tr class="empty-row"><td colspan="5">Nenhum chamado em aberto ✓</td></tr>`}
         </tbody>
-      </table>
+      </table></div>
     </div>
   `;
 }
@@ -320,7 +348,7 @@ function waButton(c){
   const numero = onlyDigits(c.whatsapp || c.telefone);
   if(!numero) return '—';
   const msg = encodeURIComponent(`Olá ${c.nome}! Passando para lembrar que o vencimento do seu domínio/hospedagem (${c.dominio||c.hospedagem||''}) está próximo (${fmtDate(c.vencimento)}). Podemos providenciar a renovação?`);
-  return `<a class="icon-btn wa-btn" title="Enviar WhatsApp" target="_blank" href="https://wa.me/55${numero}?text=${msg}">◆</a>`;
+  return `<a class="icon-btn wa-btn" title="Enviar WhatsApp" target="_blank" href="https://wa.me/55${numero}?text=${msg}">${ICO.phone}</a>`;
 }
 
 function renderRevenueChart(){
@@ -367,7 +395,7 @@ function renderNotifications(){
   countEl.textContent = notifs.length;
   countEl.classList.toggle('hidden', notifs.length===0);
   document.getElementById('notifPanel').innerHTML = notifs.length ? notifs.map(n=>`
-    <div class="notif-item"><div class="nt">${n.tipo}</div>${escapeHtml(n.texto)}</div>
+    <div class="notif-item"><span class="nt">${n.tipo}</span>${escapeHtml(n.texto)}</div>
   `).join('') : `<div class="notif-empty">Nenhuma pendência no momento ✓</div>`;
 }
 document.getElementById('btnNotif').addEventListener('click', (e)=>{
@@ -409,16 +437,16 @@ function renderClientes(q=''){
       <div class="section-head">
         <h3>Clientes <span class="count">${list.length} registro(s)</span></h3>
         <div class="section-head-actions">
-          <div class="filter-bar" style="margin:0;">
+          <div class="filter-bar">
             <select onchange="setFilter('clientes','status',this.value)">
               <option value="">Todos os status</option>
               ${STATUS_CLIENTE.map(s=>`<option value="${s}" ${filt.status===s?'selected':''}>${s}</option>`).join('')}
             </select>
           </div>
-          <button class="btn" onclick="openClienteForm()">+ Novo cliente</button>
+          <button class="btn" onclick="openClienteForm()">${ICO.plus} Novo cliente</button>
         </div>
       </div>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr>
           <th onclick="toggleSort('clientes','nome')">Nome ${sortArrow('clientes','nome')}</th>
           <th onclick="toggleSort('clientes','empresa')">Empresa ${sortArrow('clientes','empresa')}</th>
@@ -440,13 +468,13 @@ function renderClientes(q=''){
               <td>${fmtDate(c.vencimento)}</td>
               <td onclick="event.stopPropagation()">
                 <div class="row-actions">
-                  <button class="icon-btn" title="Editar" onclick="openClienteForm('${c.id}')">✎</button>
-                  <button class="icon-btn del" title="Excluir" onclick="deleteCliente('${c.id}')">✕</button>
+                  <button class="icon-btn" title="Editar" onclick="openClienteForm('${c.id}')">${ICO.edit}</button>
+                  <button class="icon-btn del" title="Excluir" onclick="deleteCliente('${c.id}')">${ICO.trash}</button>
                 </div>
               </td>
-            </tr>`).join('') : `<tr class="empty-row"><td colspan="9">Nenhum cliente encontrado.</td></tr>`}
+            </tr>`).join('') : `<tr class="empty-row"><td colspan="9">Nenhum cliente encontrado.<br><button class="btn small empty-cta" onclick="openClienteForm()">${ICO.plus} Cadastrar o primeiro cliente</button></td></tr>`}
         </tbody>
-      </table>
+      </table></div>
     </div>
   `;
 }
@@ -460,38 +488,43 @@ function openClienteForm(id){
   const c = id ? CACHE.clientes.find(x=>x.id===id) : {};
   const isEdit = !!id;
   openModal(`
-    <h3>${isEdit?'Editar cliente':'Novo cliente'} <span class="close" onclick="closeModal()">&times;</span></h3>
+    <h3>${isEdit?'Editar cliente':'Novo cliente'} <span class="close" onclick="closeModal()">${ICO.close}</span></h3>
     <form id="clienteForm">
       <div class="form-grid">
-        <div class="field"><label>Nome *</label><input required name="nome" value="${escapeHtml(c.nome)}"></div>
+        <div class="field full"><label>Nome *</label><input required name="nome" value="${escapeHtml(c.nome)}" placeholder="Nome do cliente" autofocus></div>
         <div class="field"><label>Empresa</label><input name="empresa" value="${escapeHtml(c.empresa)}"></div>
-        <div class="field"><label>Telefone</label><input name="telefone" value="${escapeHtml(c.telefone)}" placeholder="(11) 90000-0000"></div>
         <div class="field"><label>WhatsApp</label><input name="whatsapp" value="${escapeHtml(c.whatsapp)}" placeholder="11900000000"></div>
-        <div class="field"><label>Instagram</label><input name="instagram" value="${escapeHtml(c.instagram)}" placeholder="@usuario"></div>
-        <div class="field"><label>Site</label><input name="site" value="${escapeHtml(c.site)}" placeholder="https://"></div>
         <div class="field"><label>Status</label><select name="status">${STATUS_CLIENTE.map(s=>`<option ${c.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
-        <div class="field"><label>Proposta</label><select name="proposta">${STATUS_PROPOSTA.map(s=>`<option ${c.proposta===s?'selected':''}>${s}</option>`).join('')}</select></div>
-        <div class="field"><label>Contrato</label><select name="contrato">${STATUS_CONTRATO.map(s=>`<option ${c.contrato===s?'selected':''}>${s}</option>`).join('')}</select></div>
-        <div class="field"><label>Pagamento</label><select name="pagamento">${STATUS_PAGAMENTO.map(s=>`<option ${c.pagamento===s?'selected':''}>${s}</option>`).join('')}</select></div>
-        <div class="field"><label>Domínio</label><input name="dominio" value="${escapeHtml(c.dominio)}" placeholder="exemplo.com.br"></div>
-        <div class="field"><label>Hospedagem</label><input name="hospedagem" value="${escapeHtml(c.hospedagem)}"></div>
-        <div class="field"><label>Vencimento</label><input type="date" name="vencimento" value="${c.vencimento||''}"></div>
-        <div class="field"><label>Renovação</label><select name="renovacao">${RENOVACAO_OPTS.map(s=>`<option ${c.renovacao===s?'selected':''}>${s}</option>`).join('')}</select></div>
-        <div class="field"><label>Último contato</label><input type="date" name="ultimoContato" value="${c.ultimoContato||''}"></div>
-        <div class="field">&nbsp;</div>
-        <div class="field full"><label>Observações</label><textarea name="observacoes">${escapeHtml(c.observacoes)}</textarea></div>
       </div>
 
-      ${isEdit ? `
-      <div class="field full" style="margin-top:14px;">
-        <label>Anexos (link do Google Drive, contrato, proposta, comprovante...)</label>
-        <div class="attach-list" id="attachList">${renderAttachList(c)}</div>
-        <div style="display:flex; gap:8px; margin-top:8px;">
-          <input type="text" id="attachNome" placeholder="Nome do anexo" style="background:rgba(255,255,255,0.03);border:1px solid var(--border-soft);color:var(--text);padding:9px 11px;border-radius:7px;font-size:13px;flex:1;">
-          <input type="url" id="attachUrl" placeholder="https://drive.google.com/..." style="background:rgba(255,255,255,0.03);border:1px solid var(--border-soft);color:var(--text);padding:9px 11px;border-radius:7px;font-size:13px;flex:2;">
+      <details class="more-details" ${isEdit?'open':''}>
+        <summary>${ICO.chevron} Mais detalhes (opcional)</summary>
+        <div class="form-grid">
+          <div class="field"><label>Telefone</label><input name="telefone" value="${escapeHtml(c.telefone)}" placeholder="(11) 90000-0000"></div>
+          <div class="field"><label>Instagram</label><input name="instagram" value="${escapeHtml(c.instagram)}" placeholder="@usuario"></div>
+          <div class="field"><label>Site</label><input name="site" value="${escapeHtml(c.site)}" placeholder="https://"></div>
+          <div class="field"><label>Proposta</label><select name="proposta">${STATUS_PROPOSTA.map(s=>`<option ${c.proposta===s?'selected':''}>${s}</option>`).join('')}</select></div>
+          <div class="field"><label>Contrato</label><select name="contrato">${STATUS_CONTRATO.map(s=>`<option ${c.contrato===s?'selected':''}>${s}</option>`).join('')}</select></div>
+          <div class="field"><label>Pagamento</label><select name="pagamento">${STATUS_PAGAMENTO.map(s=>`<option ${c.pagamento===s?'selected':''}>${s}</option>`).join('')}</select></div>
+          <div class="field"><label>Domínio</label><input name="dominio" value="${escapeHtml(c.dominio)}" placeholder="exemplo.com.br"></div>
+          <div class="field"><label>Hospedagem</label><input name="hospedagem" value="${escapeHtml(c.hospedagem)}"></div>
+          <div class="field"><label>Vencimento</label><input type="date" name="vencimento" value="${c.vencimento||''}"></div>
+          <div class="field"><label>Renovação</label><select name="renovacao">${RENOVACAO_OPTS.map(s=>`<option ${c.renovacao===s?'selected':''}>${s}</option>`).join('')}</select></div>
+          <div class="field"><label>Último contato</label><input type="date" name="ultimoContato" value="${c.ultimoContato||''}"></div>
+          <div class="field full"><label>Observações</label><textarea name="observacoes">${escapeHtml(c.observacoes)}</textarea></div>
         </div>
-        <button type="button" class="btn small ghost" style="margin-top:8px;width:fit-content;" onclick="addAnexoLink('${c.id}')">+ Adicionar link</button>
-      </div>` : ''}
+
+        ${isEdit ? `
+        <div class="field full" style="margin-top:14px;">
+          <label>Anexos (link do Google Drive, contrato, proposta, comprovante...)</label>
+          <div class="attach-list" id="attachList">${renderAttachList(c)}</div>
+          <div class="attach-add-row">
+            <input type="text" id="attachNome" placeholder="Nome do anexo">
+            <input type="url" id="attachUrl" placeholder="https://drive.google.com/...">
+          </div>
+          <button type="button" class="btn small ghost" style="margin-top:8px;" onclick="addAnexoLink('${c.id}')">${ICO.plus} Adicionar link</button>
+        </div>` : ''}
+      </details>
 
       <div class="modal-actions">
         <button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button>
@@ -518,11 +551,11 @@ function openClienteForm(id){
 
 function renderAttachList(c){
   const anexos = c.anexos || [];
-  if(!anexos.length) return `<div style="color:var(--text-dimmer);font-size:12px;">Nenhum anexo.</div>`;
+  if(!anexos.length) return `<div style="color:var(--text-tertiary);font-size:12px;">Nenhum anexo.</div>`;
   return anexos.map((a,i)=>`
     <div class="attach-item">
-      <a class="link-tag" href="${a.url}" target="_blank">${escapeHtml(a.nome)}</a>
-      <button type="button" class="icon-btn del" onclick="removeAnexo('${c.id}', ${i})">✕</button>
+      <a class="link-tag attach-name" href="${a.url}" target="_blank">${ICO.paperclip}<span>${escapeHtml(a.nome)}</span></a>
+      <button type="button" class="icon-btn del" onclick="removeAnexo('${c.id}', ${i})">${ICO.close}</button>
     </div>`).join('');
 }
 
@@ -566,11 +599,18 @@ function openClienteDetail(id){
   const chamadosCli = CACHE.chamados.filter(x=>x.clienteId===id);
 
   openModal(`
-    <h3>${escapeHtml(c.nome)} <span class="close" onclick="closeModal()">&times;</span></h3>
+    <h3><span></span><span class="close" onclick="closeModal()">${ICO.close}</span></h3>
     <div class="detail-panel">
+      <div class="detail-head">
+        <div class="detail-avatar">${initials(c.nome)}</div>
+        <div class="detail-head-meta">
+          <strong>${escapeHtml(c.nome)}</strong>
+          <span>${escapeHtml(c.empresa||'Sem empresa vinculada')}</span>
+        </div>
+        <div style="margin-left:auto;">${statusClienteBadge(c.status)}</div>
+      </div>
+
       <div class="detail-grid">
-        <div><div class="dt">Empresa</div><div class="dd">${escapeHtml(c.empresa||'—')}</div></div>
-        <div><div class="dt">Status</div><div class="dd">${statusClienteBadge(c.status)}</div></div>
         <div><div class="dt">Telefone</div><div class="dd">${escapeHtml(c.telefone||'—')}</div></div>
         <div><div class="dt">WhatsApp</div><div class="dd">${escapeHtml(c.whatsapp||'—')} ${waButton(c)}</div></div>
         <div><div class="dt">Instagram</div><div class="dd">${escapeHtml(c.instagram||'—')}</div></div>
@@ -586,21 +626,41 @@ function openClienteDetail(id){
       </div>
       ${c.observacoes ? `<div><div class="dt">Observações</div><div class="dd">${escapeHtml(c.observacoes)}</div></div>` : ''}
 
-      <div class="section-head" style="margin-top:6px;"><h3>Anexos</h3></div>
-      <div class="attach-list">${renderAttachList(c)}</div>
+      <div class="rel-section">
+        <div class="rel-head"><h4>Anexos</h4></div>
+        <div class="attach-list">${renderAttachList(c)}</div>
+      </div>
 
-      <div class="section-head" style="margin-top:6px;"><h3>Contratos (${contratosCli.length})</h3></div>
-      ${contratosCli.length ? contratosCli.map(x=>`<div class="dd">${escapeHtml(x.servico)} — ${fmtMoney(x.valor)} — ${statusBadgeGeneric(x.status)}</div>`).join('') : `<div class="dd" style="color:var(--text-dimmer)">Nenhum contrato.</div>`}
+      <div class="rel-section">
+        <div class="rel-head"><h4>Contratos (${contratosCli.length})</h4><button type="button" class="btn small ghost" onclick="closeModal(); openContratoForm(null, '${c.id}')">${ICO.plus} Novo</button></div>
+        <div class="rel-list">${contratosCli.length ? contratosCli.map(x=>`
+          <div class="rel-item" onclick="closeModal(); openContratoForm('${x.id}')">
+            <div class="ri-main"><strong>${escapeHtml(x.servico)}</strong><span>${fmtMoney(x.valor)}</span></div>
+            ${statusBadgeGeneric(x.status)}
+          </div>`).join('') : `<div class="rel-empty">Nenhum contrato vinculado.</div>`}</div>
+      </div>
 
-      <div class="section-head" style="margin-top:6px;"><h3>Cobranças (${cobrancasCli.length})</h3></div>
-      ${cobrancasCli.length ? cobrancasCli.map(x=>`<div class="dd">${escapeHtml(x.descricao)} — ${fmtMoney(x.valor)} — ${cobrancaBadge(x.status)} — vence ${fmtDate(x.vencimento)}</div>`).join('') : `<div class="dd" style="color:var(--text-dimmer)">Nenhuma cobrança.</div>`}
+      <div class="rel-section">
+        <div class="rel-head"><h4>Cobranças (${cobrancasCli.length})</h4><button type="button" class="btn small ghost" onclick="closeModal(); openCobrancaForm(null, '${c.id}')">${ICO.plus} Nova</button></div>
+        <div class="rel-list">${cobrancasCli.length ? cobrancasCli.map(x=>`
+          <div class="rel-item" onclick="closeModal(); openCobrancaForm('${x.id}')">
+            <div class="ri-main"><strong>${escapeHtml(x.descricao)}</strong><span>${fmtMoney(x.valor)} · vence ${fmtDate(x.vencimento)}</span></div>
+            ${cobrancaBadge(x.status)}
+          </div>`).join('') : `<div class="rel-empty">Nenhuma cobrança vinculada.</div>`}</div>
+      </div>
 
-      <div class="section-head" style="margin-top:6px;"><h3>Chamados (${chamadosCli.length})</h3></div>
-      ${chamadosCli.length ? chamadosCli.map(x=>`<div class="dd">${escapeHtml(x.titulo)} — ${statusBadgeGeneric(x.status)} — ${prioridadeBadge(x.prioridade)}</div>`).join('') : `<div class="dd" style="color:var(--text-dimmer)">Nenhum chamado.</div>`}
+      <div class="rel-section">
+        <div class="rel-head"><h4>Chamados (${chamadosCli.length})</h4><button type="button" class="btn small ghost" onclick="closeModal(); openChamadoForm(null, '${c.id}')">${ICO.plus} Novo</button></div>
+        <div class="rel-list">${chamadosCli.length ? chamadosCli.map(x=>`
+          <div class="rel-item" onclick="closeModal(); openChamadoForm('${x.id}')">
+            <div class="ri-main"><strong>${escapeHtml(x.titulo)}</strong><span>${prioridadeBadge(x.prioridade)}</span></div>
+            ${statusBadgeGeneric(x.status)}
+          </div>`).join('') : `<div class="rel-empty">Nenhum chamado vinculado.</div>`}</div>
+      </div>
 
       <div class="modal-actions">
         <button class="btn ghost" onclick="closeModal()">Fechar</button>
-        <button class="btn" onclick="closeModal(); openClienteForm('${c.id}')">✎ Editar cliente</button>
+        <button class="btn" onclick="closeModal(); openClienteForm('${c.id}')">${ICO.edit} Editar cliente</button>
       </div>
     </div>
   `);
@@ -624,16 +684,16 @@ function renderContratos(q=''){
       <div class="section-head">
         <h3>Contratos <span class="count">${list.length} registro(s)</span></h3>
         <div class="section-head-actions">
-          <div class="filter-bar" style="margin:0;">
+          <div class="filter-bar">
             <select onchange="setFilter('contratos','status',this.value)">
               <option value="">Todos os status</option>
               ${STATUS_CONTRATO_MOD.map(s=>`<option value="${s}" ${filt.status===s?'selected':''}>${s}</option>`).join('')}
             </select>
           </div>
-          <button class="btn" onclick="openContratoForm()">+ Novo contrato</button>
+          <button class="btn" onclick="openContratoForm()">${ICO.plus} Novo contrato</button>
         </div>
       </div>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr>
           <th>Cliente</th><th>Serviço</th>
           <th onclick="toggleSort('contratos','valor')">Valor ${sortArrow('contratos','valor')}</th>
@@ -650,26 +710,26 @@ function renderContratos(q=''){
               <td>${fmtDate(x.dataInicio)}</td>
               <td>${fmtDate(x.dataFim)}</td>
               <td>${statusBadgeGeneric(x.status)}</td>
-              <td onclick="event.stopPropagation()"><div class="row-actions"><button class="icon-btn del" onclick="deleteRecord('contratos','${x.id}')">✕</button></div></td>
-            </tr>`).join('') : `<tr class="empty-row"><td colspan="7">Nenhum contrato cadastrado.</td></tr>`}
+              <td onclick="event.stopPropagation()"><div class="row-actions"><button class="icon-btn del" onclick="deleteRecord('contratos','${x.id}')">${ICO.trash}</button></div></td>
+            </tr>`).join('') : `<tr class="empty-row"><td colspan="7">Nenhum contrato cadastrado.<br><button class="btn small empty-cta" onclick="openContratoForm()">${ICO.plus} Novo contrato</button></td></tr>`}
         </tbody>
-      </table>
+      </table></div>
     </div>
   `;
 }
 
-function openContratoForm(id){
-  const c = id ? CACHE.contratos.find(x=>x.id===id) : {};
+function openContratoForm(id, presetClienteId){
+  const c = id ? CACHE.contratos.find(x=>x.id===id) : { clienteId: presetClienteId || '' };
   const isEdit = !!id;
   if(!CACHE.clientes.length){ toast('Cadastre um cliente antes de criar um contrato.', 'error'); return; }
   openModal(`
-    <h3>${isEdit?'Editar contrato':'Novo contrato'} <span class="close" onclick="closeModal()">&times;</span></h3>
+    <h3>${isEdit?'Editar contrato':'Novo contrato'} <span class="close" onclick="closeModal()">${ICO.close}</span></h3>
     <form id="contratoForm">
       <div class="form-grid">
         <div class="field full"><label>Cliente *</label>
           <select required name="clienteId">${CACHE.clientes.map(cl=>`<option value="${cl.id}" ${c.clienteId===cl.id?'selected':''}>${escapeHtml(cl.nome)}</option>`).join('')}</select>
         </div>
-        <div class="field full"><label>Serviço *</label><input required name="servico" value="${escapeHtml(c.servico)}"></div>
+        <div class="field full"><label>Serviço *</label><input required name="servico" value="${escapeHtml(c.servico)}" autofocus></div>
         <div class="field"><label>Valor (R$)</label><input type="number" step="0.01" name="valor" value="${c.valor||''}"></div>
         <div class="field"><label>Status</label><select name="status">${STATUS_CONTRATO_MOD.map(s=>`<option ${c.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
         <div class="field"><label>Início</label><input type="date" name="dataInicio" value="${c.dataInicio||''}"></div>
@@ -710,22 +770,22 @@ function renderCobrancas(q=''){
 
   el.innerHTML = `
     <div class="grid-cards">
-      <div class="card"><div class="card-label">Total pendente</div><div class="card-value amber">${fmtMoney(totalPendente)}</div></div>
+      <div class="card"><div class="card-icon amber">${ICO.cobrancas}</div><div class="card-label">Total pendente</div><div class="card-value amber">${fmtMoney(totalPendente)}</div></div>
     </div>
     <div class="section-block">
       <div class="section-head">
         <h3>Cobranças <span class="count">${list.length} registro(s)</span></h3>
         <div class="section-head-actions">
-          <div class="filter-bar" style="margin:0;">
+          <div class="filter-bar">
             <select onchange="setFilter('cobrancas','status',this.value)">
               <option value="">Todos os status</option>
               ${STATUS_COBRANCA.map(s=>`<option value="${s}" ${filt.status===s?'selected':''}>${s}</option>`).join('')}
             </select>
           </div>
-          <button class="btn" onclick="openCobrancaForm()">+ Nova cobrança</button>
+          <button class="btn" onclick="openCobrancaForm()">${ICO.plus} Nova cobrança</button>
         </div>
       </div>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr>
           <th>Cliente</th><th>Descrição</th>
           <th onclick="toggleSort('cobrancas','valor')">Valor ${sortArrow('cobrancas','valor')}</th>
@@ -743,27 +803,27 @@ function renderCobrancas(q=''){
               <td>${fmtDate(x.vencimento)} ${overdue? '<span class="badge red">atrasada</span>':''}</td>
               <td>${cobrancaBadge(x.status)}</td>
               <td>${x.recorrente? '<span class="badge purple">mensal</span>':'—'}</td>
-              <td onclick="event.stopPropagation()"><div class="row-actions"><button class="icon-btn del" onclick="deleteRecord('cobrancas','${x.id}')">✕</button></div></td>
+              <td onclick="event.stopPropagation()"><div class="row-actions"><button class="icon-btn del" onclick="deleteRecord('cobrancas','${x.id}')">${ICO.trash}</button></div></td>
             </tr>`;
-          }).join('') : `<tr class="empty-row"><td colspan="7">Nenhuma cobrança cadastrada.</td></tr>`}
+          }).join('') : `<tr class="empty-row"><td colspan="7">Nenhuma cobrança cadastrada.<br><button class="btn small empty-cta" onclick="openCobrancaForm()">${ICO.plus} Nova cobrança</button></td></tr>`}
         </tbody>
-      </table>
+      </table></div>
     </div>
   `;
 }
 
-function openCobrancaForm(id){
-  const c = id ? CACHE.cobrancas.find(x=>x.id===id) : {};
+function openCobrancaForm(id, presetClienteId){
+  const c = id ? CACHE.cobrancas.find(x=>x.id===id) : { clienteId: presetClienteId || '' };
   const isEdit = !!id;
   if(!CACHE.clientes.length){ toast('Cadastre um cliente antes de lançar uma cobrança.', 'error'); return; }
   openModal(`
-    <h3>${isEdit?'Editar cobrança':'Nova cobrança'} <span class="close" onclick="closeModal()">&times;</span></h3>
+    <h3>${isEdit?'Editar cobrança':'Nova cobrança'} <span class="close" onclick="closeModal()">${ICO.close}</span></h3>
     <form id="cobrancaForm">
       <div class="form-grid">
         <div class="field full"><label>Cliente *</label>
           <select required name="clienteId">${CACHE.clientes.map(cl=>`<option value="${cl.id}" ${c.clienteId===cl.id?'selected':''}>${escapeHtml(cl.nome)}</option>`).join('')}</select>
         </div>
-        <div class="field full"><label>Descrição *</label><input required name="descricao" value="${escapeHtml(c.descricao)}" placeholder="ex: Mensalidade hospedagem"></div>
+        <div class="field full"><label>Descrição *</label><input required name="descricao" value="${escapeHtml(c.descricao)}" placeholder="ex: Mensalidade hospedagem" autofocus></div>
         <div class="field"><label>Valor (R$)</label><input type="number" step="0.01" name="valor" value="${c.valor||''}"></div>
         <div class="field"><label>Status</label><select name="status">${STATUS_COBRANCA.map(s=>`<option ${c.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
         <div class="field"><label>Vencimento</label><input type="date" name="vencimento" value="${c.vencimento||''}"></div>
@@ -803,7 +863,7 @@ function openCobrancaForm(id){
 }
 
 /* =========================================================
-   INFRA — Domínios & Hospedagem (derivado de Clientes)
+   DOMÍNIOS & HOSPEDAGEM (derivado de Clientes)
    ========================================================= */
 function renderInfra(q=''){
   const el = document.getElementById('view-infra');
@@ -814,10 +874,10 @@ function renderInfra(q=''){
   el.innerHTML = `
     <div class="section-block">
       <div class="section-head">
-        <h3>contratos/evidencias <span class="count">${list.length} registro(s)</span></h3>
-        <span style="font-size:11.5px;color:var(--text-dimmer);font-family:var(--mono)">gerenciado via cadastro do cliente</span>
+        <h3>Domínios &amp; Hospedagem <span class="count">${list.length} registro(s)</span></h3>
+        <span class="section-hint">gerenciado direto no cadastro do cliente</span>
       </div>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr><th>Cliente</th><th>Domínio</th><th>Hospedagem</th><th>Vencimento</th><th>Renovação</th><th>Situação</th><th>WhatsApp</th></tr></thead>
         <tbody>
           ${list.length ? list.map(c=>{
@@ -837,7 +897,7 @@ function renderInfra(q=''){
             </tr>`;
           }).join('') : `<tr class="empty-row"><td colspan="7">Nenhum domínio ou hospedagem cadastrado ainda.</td></tr>`}
         </tbody>
-      </table>
+      </table></div>
     </div>
   `;
 }
@@ -862,16 +922,16 @@ function renderChamados(q=''){
       <div class="section-head">
         <h3>Chamados <span class="count">${list.length} registro(s)</span></h3>
         <div class="section-head-actions">
-          <div class="filter-bar" style="margin:0;">
+          <div class="filter-bar">
             <select onchange="setFilter('chamados','status',this.value)">
               <option value="">Todos os status</option>
               ${STATUS_CHAMADO.map(s=>`<option value="${s}" ${filt.status===s?'selected':''}>${s}</option>`).join('')}
             </select>
           </div>
-          <button class="btn" onclick="openChamadoForm()">+ Novo chamado</button>
+          <button class="btn" onclick="openChamadoForm()">${ICO.plus} Novo chamado</button>
         </div>
       </div>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr>
           <th>${isAdmin?'Cliente / Solicitante':'Assunto vinculado'}</th><th>Título</th><th>Prioridade</th><th>Status</th>
           <th onclick="toggleSort('chamados','dataAbertura')">Abertura ${sortArrow('chamados','dataAbertura')}</th><th></th>
@@ -884,23 +944,23 @@ function renderChamados(q=''){
               <td>${prioridadeBadge(x.prioridade)}</td>
               <td>${statusBadgeGeneric(x.status)}</td>
               <td>${fmtDate(x.dataAbertura)}</td>
-              <td onclick="event.stopPropagation()"><div class="row-actions">${(isAdmin || x.criadoPorUid===CURRENT_USER.uid) ? `<button class="icon-btn del" onclick="deleteRecord('chamados','${x.id}')">✕</button>` : ''}</div></td>
-            </tr>`).join('') : `<tr class="empty-row"><td colspan="6">Nenhum chamado registrado.</td></tr>`}
+              <td onclick="event.stopPropagation()"><div class="row-actions">${(isAdmin || x.criadoPorUid===CURRENT_USER.uid) ? `<button class="icon-btn del" onclick="deleteRecord('chamados','${x.id}')">${ICO.trash}</button>` : ''}</div></td>
+            </tr>`).join('') : `<tr class="empty-row"><td colspan="6">Nenhum chamado registrado.<br><button class="btn small empty-cta" onclick="openChamadoForm()">${ICO.plus} Abrir chamado</button></td></tr>`}
         </tbody>
-      </table>
+      </table></div>
     </div>
   `;
 }
 
-function openChamadoForm(id){
-  const c = id ? CACHE.chamados.find(x=>x.id===id) : { dataAbertura: new Date().toISOString().slice(0,10) };
+function openChamadoForm(id, presetClienteId){
+  const c = id ? CACHE.chamados.find(x=>x.id===id) : { dataAbertura: new Date().toISOString().slice(0,10), clienteId: presetClienteId || '' };
   const isEdit = !!id;
   const isAdmin = PROFILE.role === 'admin';
   // usuário comum só pode editar/ver os próprios chamados
   if(isEdit && !isAdmin && c.criadoPorUid !== CURRENT_USER.uid){ toast('Você só pode ver seus próprios chamados.', 'error'); return; }
 
   openModal(`
-    <h3>${isEdit?'Chamado':'Novo chamado'} <span class="close" onclick="closeModal()">&times;</span></h3>
+    <h3>${isEdit?'Chamado':'Novo chamado'} <span class="close" onclick="closeModal()">${ICO.close}</span></h3>
     <form id="chamadoForm">
       <div class="form-grid">
         ${isAdmin ? `
@@ -910,7 +970,7 @@ function openChamadoForm(id){
             ${CACHE.clientes.map(cl=>`<option value="${cl.id}" ${c.clienteId===cl.id?'selected':''}>${escapeHtml(cl.nome)}</option>`).join('')}
           </select>
         </div>` : ''}
-        <div class="field full"><label>Título *</label><input required name="titulo" value="${escapeHtml(c.titulo)}" placeholder="ex: Site fora do ar"></div>
+        <div class="field full"><label>Título *</label><input required name="titulo" value="${escapeHtml(c.titulo)}" placeholder="ex: Site fora do ar" autofocus></div>
         <div class="field full"><label>Descrição</label><textarea name="descricao">${escapeHtml(c.descricao)}</textarea></div>
         <div class="field"><label>Prioridade</label><select name="prioridade">${PRIORIDADE_CHAMADO.map(s=>`<option ${c.prioridade===s?'selected':''}>${s}</option>`).join('')}</select></div>
         <div class="field"><label>Status</label>
@@ -958,9 +1018,9 @@ function renderUsuarios(q=''){
     <div class="section-block">
       <div class="section-head">
         <h3>Usuários <span class="count">${list.length} conta(s)</span></h3>
-        <button class="btn" onclick="openUsuarioForm()">+ Novo usuário</button>
+        <button class="btn" onclick="openUsuarioForm()">${ICO.plus} Novo usuário</button>
       </div>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Status</th><th></th></tr></thead>
         <tbody>
           ${list.length ? list.map(u=>`
@@ -971,15 +1031,15 @@ function renderUsuarios(q=''){
               <td>${u.ativo!==false? '<span class="badge green">Ativo</span>' : '<span class="badge gray">Inativo</span>'}</td>
               <td>
                 <div class="row-actions">
-                  <button class="icon-btn" title="Alternar papel" onclick="toggleRole('${u.id}','${u.role}')">⇄</button>
-                  <button class="icon-btn" title="${u.ativo!==false?'Desativar':'Reativar'}" onclick="toggleAtivo('${u.id}', ${u.ativo!==false})">${u.ativo!==false?'⏸':'▶'}</button>
-                  <button class="icon-btn del" title="Excluir cadastro" onclick="deleteUsuario('${u.id}')">✕</button>
+                  <button class="icon-btn" title="Alternar papel" onclick="toggleRole('${u.id}','${u.role}')">${ICO.swap}</button>
+                  <button class="icon-btn" title="${u.ativo!==false?'Desativar':'Reativar'}" onclick="toggleAtivo('${u.id}', ${u.ativo!==false})">${ICO.power}</button>
+                  <button class="icon-btn del" title="Excluir cadastro" onclick="deleteUsuario('${u.id}')">${ICO.trash}</button>
                 </div>
               </td>
             </tr>`).join('') : `<tr class="empty-row"><td colspan="5">Nenhum usuário cadastrado.</td></tr>`}
         </tbody>
-      </table>
-      <p style="font-size:11px;color:var(--text-dimmer);margin-top:12px;font-family:var(--mono);">
+      </table></div>
+      <p style="font-size:11.5px;color:var(--text-tertiary);margin-top:14px;line-height:1.5;">
         "Excluir" remove o acesso ao sistema (perfil apagado). A conta de login no Firebase Authentication
         deve ser removida manualmente no console, já que exclusão remota exige um backend (Cloud Function)
         — veja o README.
@@ -990,10 +1050,10 @@ function renderUsuarios(q=''){
 
 function openUsuarioForm(){
   openModal(`
-    <h3>Novo usuário <span class="close" onclick="closeModal()">&times;</span></h3>
+    <h3>Novo usuário <span class="close" onclick="closeModal()">${ICO.close}</span></h3>
     <form id="usuarioForm">
       <div class="form-grid">
-        <div class="field full"><label>Nome *</label><input required name="nome"></div>
+        <div class="field full"><label>Nome *</label><input required name="nome" autofocus></div>
         <div class="field full"><label>E-mail *</label><input required type="email" name="email"></div>
         <div class="field full"><label>Senha provisória *</label><input required type="text" name="senha" minlength="6" placeholder="mínimo 6 caracteres"></div>
         <div class="field full"><label>Papel</label>

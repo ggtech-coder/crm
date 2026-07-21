@@ -3,25 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GG TECH // CRM</title>
+<title>GG TECH · CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="bg-grid"></div>
-
 <!-- LOGIN -->
 <div class="login-screen" id="loginScreen">
   <div class="login-box">
-    <div class="brand" style="justify-content:center;border:none;margin-bottom:22px;">
+    <div class="brand login-title" style="justify-content:center;">
       <div class="brand-mark">GG</div>
-      <div class="brand-text"><strong>GG TECH</strong><span>CRM // acesso restrito</span></div>
+      <div class="brand-text"><strong>GG TECH</strong><span>CRM · acesso restrito</span></div>
     </div>
     <form id="loginForm">
       <div class="field"><label>E-mail</label><input type="email" id="loginEmail" required autocomplete="username"></div>
-      <div class="field" style="margin-top:10px;"><label>Senha</label><input type="password" id="loginPassword" required autocomplete="current-password"></div>
+      <div class="field" style="margin-top:12px;"><label>Senha</label><input type="password" id="loginPassword" required autocomplete="current-password"></div>
       <div class="login-error" id="loginError"></div>
-      <button type="submit" class="btn" style="width:100%;margin-top:16px;">Entrar</button>
+      <button type="submit" class="btn" style="width:100%;justify-content:center;margin-top:18px;">Entrar</button>
     </form>
     <div class="login-hint">Não tem conta? Peça a um administrador para cadastrar seu acesso.</div>
   </div>
@@ -37,7 +38,7 @@
       <div class="brand-mark">GG</div>
       <div class="brand-text">
         <strong>GG TECH</strong>
-        <span>CRM // v2.0 · Firebase</span>
+        <span>CRM</span>
       </div>
     </div>
 
@@ -51,8 +52,8 @@
           <span id="userRole">—</span>
         </div>
       </div>
-      <button id="btnLogout" class="ghost-btn">⎋ Sair</button>
-      <div class="sys-status"><span class="dot"></span> conectado ao Firebase</div>
+      <button id="btnLogout" class="ghost-btn"></button>
+      <div class="sys-status"><span class="dot"></span> Dados em tempo real</div>
     </div>
   </aside>
 
@@ -60,16 +61,15 @@
   <main class="main">
 
     <header class="topbar">
-      <button class="hamburger" id="btnHamburger">☰</button>
+      <button class="hamburger" id="btnHamburger"></button>
       <div class="topbar-title" id="viewTitle">Dashboard</div>
       <div class="topbar-search">
         <input type="text" id="globalSearch" placeholder="Buscar cliente, domínio, chamado...">
       </div>
       <div class="notif-wrap">
-        <button class="icon-btn notif-bell" id="btnNotif">🔔<span class="notif-count hidden" id="notifCount">0</span></button>
+        <button class="icon-btn-plain" id="btnNotif" title="Notificações"><span class="notif-count hidden" id="notifCount">0</span></button>
         <div class="notif-panel hidden" id="notifPanel"></div>
       </div>
-      <div class="topbar-clock" id="clock"></div>
     </header>
 
     <section class="view" id="view-dashboard"></section>
