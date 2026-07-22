@@ -796,11 +796,12 @@ function renderCobrancas(q=''){
           ${list.length ? list.map(x=>{
             const d = daysUntil(x.vencimento);
             const overdue = x.status!=='Pago' && d!==null && d<0;
+            const whatsAvisado = x.whatsappNotificadoEm ? `<span class="badge purple" title="Aviso automático via WhatsApp enviado em ${fmtDate(x.whatsappNotificadoEm.slice(0,10))}">WhatsApp ✓</span>` : '';
             return `<tr onclick="openCobrancaForm('${x.id}')">
               <td><strong>${escapeHtml(clienteNome(x.clienteId))}</strong></td>
               <td>${escapeHtml(x.descricao)}</td>
               <td>${fmtMoney(x.valor)}</td>
-              <td>${fmtDate(x.vencimento)} ${overdue? '<span class="badge red">atrasada</span>':''}</td>
+              <td>${fmtDate(x.vencimento)} ${overdue? '<span class="badge red">atrasada</span>':''} ${whatsAvisado}</td>
               <td>${cobrancaBadge(x.status)}</td>
               <td>${x.recorrente? '<span class="badge purple">mensal</span>':'—'}</td>
               <td onclick="event.stopPropagation()"><div class="row-actions"><button class="icon-btn del" onclick="deleteRecord('cobrancas','${x.id}')">${ICO.trash}</button></div></td>
